@@ -55,3 +55,8 @@ Andrea approved the one-page brief. Claude added to her Figma file, without chan
 - Bug found through her session: picking a non-country option on a follow-up question (such as a type of leave) jumped to Contact HR. It now asks again with that choice.
 - "HR" was not understood: the button now says "HR (human resources)".
 - Checked on the live site: Spanish replies say "portal People", so the portal button did not show. It now matches any reply that mentions the portal.
+
+## 21 Dec 2026: accessibility pass on every screen (before round 2)
+- Checked 13 states at 390px and 320px with axe-core (WCAG 2.2 A/AA rules) and keyboard only; text at 200% on the home screen.
+- Fixed: content outside landmarks; reply screens without a top heading; Spanish replies not marked as Spanish; field borders under 3:1; focus lost after choosing an example question.
+- After the fixes axe reports no violations and every control is reachable with Tab and shows a focus ring. Not tested yet: a real screen reader, a real phone. This is not a claim of conformance.
