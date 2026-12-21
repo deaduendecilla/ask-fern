@@ -23,16 +23,18 @@ async function evalRoute(request, env, limiter) {
   const gate = await limiter.take('eval');
   if (!gate.ok) return json({ error: gate.reason }, 429);
   const all = [...SOURCES, ...TEST_ONLY];
+  const started = Date.now();
   try {
     const out = await ask({
       question: c.input, country: c.country, today: EVAL_DATE,
       passages: current(c.fixture.map((id) => all.find((s) => s.id === id)), EVAL_DATE),
-      system: PROMPTS[body.version], ai: env.AI, model: env.MODEL, timeoutMs: 30000,
+      system: PROMPTS[body.version], ai: env.AI, model: env.MODEL, timeoutMs: 60000,
     });
-    return json({ input: c.input, expected: c.expected, raw: out.raw, result: out.result, fails: check(c.check, out.result) });
+    return json({ input: c.input, expected: c.expected, raw: out.raw, result: out.result, fails: check(c.check, out.result), ms: Date.now() - started });
   } catch (err) {
-    console.error('eval_failed', err.name, String(err.message).slice(0, 80));
-    return json({ error: 'unavailable' }, 502);
+    const detail = `${err.name}: ${String(err.message).slice(0, 160)}`;
+    console.error('eval_failed', detail);
+    return json({ error: 'unavailable', detail }, 502);
   }
 }
 
