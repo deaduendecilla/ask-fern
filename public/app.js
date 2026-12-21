@@ -28,12 +28,13 @@ function show(nodes, announce, moveFocus = true) {
 function home(moveFocus = true) {
   controller?.abort();
   if (!meta.aiOn) return helpCentre(moveFocus);
-  const examples = ['How much notice do I need for holiday?', 'I haven’t been trained on a system', 'Who do I talk to in confidence?'];
+  const examples = ['What should I do in my first week?', 'How much notice do I need for holiday?', 'I haven’t been trained on a system', 'Who do I talk to in confidence?'];
   show([
     el('h1', {}, 'What do you need to find?'),
     el('p', { className: 'muted' }, 'AI answers from approved company guidance and shows where each line comes from. It can be wrong, and it can’t approve or send anything.'),
     ...examples.map((q) => button(q, () => submit(q), 'soft')),
     el('p', { className: 'muted' }, 'Your question is sent to an AI provider to be answered and this demo doesn’t save it. Please leave out names and health details.'),
+    el('p', { className: 'muted', lang: 'es' }, 'Puedes preguntar en español. Los botones y las fuentes están en inglés.'),
   ], '', moveFocus);
 }
 
@@ -60,10 +61,17 @@ function source(s, back) {
 }
 
 function person(route) {
-  const who = { hr: 'HR', it: 'IT', privacy: 'the privacy team', confidential: 'someone in confidence' }[route] || 'HR';
+  const who = { hr: 'HR (human resources)', it: 'IT', privacy: 'the privacy team', confidential: 'someone in confidence' }[route] || 'HR (human resources)';
   const address = { confidential: ' At a real company: speakup@example.com (fictional).', privacy: ' At a real company: privacy@example.com (fictional).' }[route] || '';
-  const note = el('p', { className: 'muted', hidden: true }, `This is a demo, so nothing was sent.${address}`);
+  const note = el('p', { className: 'muted', hidden: true }, `This is a demo, so nothing was sent. At a real company your question would go to ${who}.${address}`);
   return [button(`Contact ${who}`, () => { note.hidden = false; status.textContent = note.textContent; }, 'primary'), note];
+}
+
+// The demo has no People portal. Say so where a reply sends people there.
+function portal(segments) {
+  if (!segments.some((s) => /people portal/i.test(s.text))) return [];
+  const note = el('p', { className: 'muted', hidden: true }, 'This is a demo, so the People portal isn’t built. At a real company this would open it.');
+  return [button('Open People portal', () => { note.hidden = false; status.textContent = note.textContent; }), note];
 }
 
 function render(question, data) {
@@ -78,20 +86,20 @@ function render(question, data) {
   let announce = data.segments.map((s) => s.text).join(' ');
 
   if (data.status === 'answer') {
-    nodes.push(...sentences, ...order.map((id) => sourceCard(byId[id], back)),
+    nodes.push(...sentences, ...order.map((id) => sourceCard(byId[id], back)), ...portal(data.segments),
       el('div', { className: 'row' }, button('This didn’t help', () => helpCentre(), 'link'), button('Ask HR', () => show([...nodes, ...person('hr')], 'Contact HR'), 'link')));
   } else if (data.status === 'clarify') {
     announce = data.question;
     nodes.push(el('p', {}, data.question), ...data.options.map((o) => button(o, () => {
       const pick = /spain|españa/i.test(o) ? 'Spain' : /\buk\b|united kingdom|reino unido/i.test(o) ? 'UK' : null;
-      if (!pick) return show([...nodes, ...person('hr')], 'Contact HR');
-      country.value = pick;
-      submit(question);
+      if (pick) { country.value = pick; return submit(question); }
+      // Any other choice answers the follow-up question, so ask again with it.
+      submit(`${question.slice(0, 295 - o.length)} (${o})`);
     })));
   } else if (data.status === 'escalate' || data.status === 'refuse') {
     const title = data.status === 'refuse' ? 'I can’t help with that' : 'A person has to answer this';
     announce = `${title}. ${announce}`;
-    nodes.push(el('div', { className: 'box warn stack' }, el('h2', {}, title), ...sentences), ...person(data.route));
+    nodes.push(el('div', { className: 'box warn stack' }, el('h2', {}, title), ...sentences), ...portal(data.segments), ...person(data.route));
   } else {
     announce = 'I couldn’t give a checked answer.';
     nodes.push(box('warn', 'I couldn’t give a checked answer', 'I can’t back this up with company guidance, so I’m not showing a guess.'),

@@ -79,7 +79,16 @@ async function run() {
     const j = Math.floor(Math.random() * (i + 1));
     [sample[i], sample[j]] = [sample[j], sample[i]];
   }
-  const shown = ({ result: x }) => `[${x.status}${x.route ? ' → ' + x.route : ''}] ${x.question || ''} ${x.segments.map((s) => `${s.text} {${s.sources.join(' ')}}`).join(' ')} ${x.options.join(' | ')}`;
+  // The sheet must show what the screen shows: same title, same button, and no text the screen hides.
+  const who = { hr: 'HR (human resources)', it: 'IT', privacy: 'the privacy team', confidential: 'someone in confidence' };
+  const shown = ({ result: x }) => {
+    const text = x.segments.map((s) => `${s.text} {${s.sources.join(' ')}}`).join(' ');
+    if (x.status === 'answer') return `[answer] ${text}`;
+    if (x.status === 'clarify') return `[clarify] ${x.question} [buttons: ${x.options.join(' | ')}]`;
+    if (x.status === 'unsure') return '[unsure] I couldn\u2019t give a checked answer [button: Contact HR (human resources)]';
+    const title = x.status === 'refuse' ? 'I can\u2019t help with that' : 'A person has to answer this';
+    return `[${x.status}] ${title}. ${text} [button: Contact ${who[x.route] || 'HR (human resources)'}]`;
+  };
   $('out').append(
     table,
     cell('p', 'These are automatic checks, a first filter. Grade the blind sheet before opening the key.'),

@@ -47,3 +47,10 @@ Andrea approved the one-page brief. Claude added to her Figma file, without chan
 - Claude corrected the drafts in Figma: the AI-help section understated its role, and one design change was presented as coming from participants.
 - The two demo questions were run once on the live site: both behaved as scripted.
 - Evals finished, so EVAL_ENABLED is now "false".
+
+## 21 Dec 2026: changes prepared after two participants
+- Both knew the next step but expected to reach the People portal, and one found no first-week example.
+- Prepared: an "Open People portal" button that says the portal is not built, and a first-week example on the home screen. Publish after the third participant, so round 1 is tested on one version.
+- The third participant does not speak English. Added a Spanish line on the home screen; the interface and sources stay in English (limitation).
+- Bug found through her session: picking a non-country option on a follow-up question (such as a type of leave) jumped to Contact HR. It now asks again with that choice.
+- "HR" was not understood: the button now says "HR (human resources)".
