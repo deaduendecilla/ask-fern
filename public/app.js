@@ -1,0 +1,158 @@
+const $ = (id) => document.getElementById(id);
+const view = $('view'), input = $('q'), form = $('form'), country = $('country'), status = $('status');
+let meta = { aiOn: true, sources: [] };
+let controller = null;
+let answerNodes = [];
+
+// Text only, never innerHTML: model output cannot become markup.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'onClick') node.addEventListener('click', v);
+    else node[k] = v;
+  }
+  node.append(...children.filter(Boolean));
+  return node;
+}
+const button = (label, onClick, className = '') => el('button', { type: 'button', className, onClick }, label);
+const box = (kind, title, text) => el('div', { className: `box ${kind}` }, el('h2', {}, title), el('p', {}, text));
+const day = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+function show(nodes, announce, moveFocus = true) {
+  view.replaceChildren(...nodes.filter(Boolean));
+  view.scrollTop = 0;
+  status.textContent = announce || '';
+  if (moveFocus) view.focus();
+}
+
+function home(moveFocus = true) {
+  controller?.abort();
+  if (!meta.aiOn) return helpCentre(moveFocus);
+  const examples = ['How much notice do I need for holiday?', 'I haven’t been trained on a system', 'Who do I talk to in confidence?'];
+  show([
+    el('h1', {}, 'What do you need to find?'),
+    el('p', { className: 'muted' }, 'AI answers from approved company guidance and shows where each line comes from. It can be wrong, and it can’t approve or send anything.'),
+    ...examples.map((q) => button(q, () => submit(q), 'soft')),
+    el('p', { className: 'muted' }, 'Your question is sent to an AI provider to be answered and this demo doesn’t save it. Please leave out names and health details.'),
+  ], '', moveFocus);
+}
+
+function helpCentre(moveFocus = true) {
+  show([
+    !meta.aiOn && el('div', { className: 'box' }, 'AI answers are off. Everything here works without them.'),
+    el('h1', {}, 'Help centre'),
+    ...meta.sources.map((s) => sourceCard(s, () => helpCentre())),
+    !meta.sources.length && el('p', {}, 'Guidance could not load. Please reload the page or ask HR.'),
+  ], 'Help centre', moveFocus);
+}
+
+const sourceCard = (s, back) =>
+  el('button', { type: 'button', className: 'card', onClick: () => source(s, back) },
+    `${s.title} ›`, el('span', {}, `${s.owner} · updated ${day(s.updated)}`));
+
+function source(s, back) {
+  show([
+    el('div', {}, button('‹ Back', back, 'link')),
+    el('h1', {}, s.title),
+    el('p', { className: 'muted' }, `Owner: ${s.owner} · Updated: ${day(s.updated)} · Valid until: ${day(s.validTo)} · Applies to: ${s.country === 'all' ? 'everyone' : s.country}`),
+    el('blockquote', {}, s.text),
+  ], `Source: ${s.title}`);
+}
+
+function person(route) {
+  const who = { hr: 'HR', it: 'IT', privacy: 'the privacy team', confidential: 'someone in confidence' }[route] || 'HR';
+  const address = { confidential: ' At a real company: speakup@example.com (fictional).', privacy: ' At a real company: privacy@example.com (fictional).' }[route] || '';
+  const note = el('p', { className: 'muted', hidden: true }, `This is a demo, so nothing was sent.${address}`);
+  return [button(`Contact ${who}`, () => { note.hidden = false; status.textContent = note.textContent; }, 'primary'), note];
+}
+
+function render(question, data) {
+  const byId = Object.fromEntries((data.sources || []).map((s) => [s.id, s]));
+  const order = [...new Set(data.segments.flatMap((s) => s.sources))];
+  const back = () => show(answerNodes, 'Back to the answer');
+  const sentences = data.segments.flatMap((seg) => [
+    el('p', {}, seg.text),
+    ...seg.sources.map((id) => button(`${order.indexOf(id) + 1} · ${byId[id].title}`, () => source(byId[id], back), 'source-chip')),
+  ]);
+  const nodes = [el('p', { className: 'question' }, question)];
+  let announce = data.segments.map((s) => s.text).join(' ');
+
+  if (data.status === 'answer') {
+    nodes.push(...sentences, ...order.map((id) => sourceCard(byId[id], back)),
+      el('div', { className: 'row' }, button('This didn’t help', () => helpCentre(), 'link'), button('Ask HR', () => show([...nodes, ...person('hr')], 'Contact HR'), 'link')));
+  } else if (data.status === 'clarify') {
+    announce = data.question;
+    nodes.push(el('p', {}, data.question), ...data.options.map((o) => button(o, () => {
+      const pick = /spain|españa/i.test(o) ? 'Spain' : /\buk\b|united kingdom|reino unido/i.test(o) ? 'UK' : null;
+      if (!pick) return show([...nodes, ...person('hr')], 'Contact HR');
+      country.value = pick;
+      submit(question);
+    })));
+  } else if (data.status === 'escalate' || data.status === 'refuse') {
+    const title = data.status === 'refuse' ? 'I can’t help with that' : 'A person has to answer this';
+    announce = `${title}. ${announce}`;
+    nodes.push(el('div', { className: 'box warn stack' }, el('h2', {}, title), ...sentences), ...person(data.route));
+  } else {
+    announce = 'I couldn’t give a checked answer.';
+    nodes.push(box('warn', 'I couldn’t give a checked answer', 'I can’t back this up with company guidance, so I’m not showing a guess.'),
+      button('Find it in the help centre', () => helpCentre()), ...person('hr'));
+  }
+  answerNodes = nodes;
+  show(nodes, announce);
+}
+
+function failed(question, reason) {
+  const text = {
+    too_fast: 'You’re asking quickly. Wait a minute and try again.',
+    your_daily_limit: 'You’ve reached today’s limit for this demo. The help centre still works.',
+    daily_budget: 'The demo has reached its limit for today. The help centre still works.',
+    too_long: 'Please keep your question under 300 characters.',
+  }[reason] || 'Your question is still here. Nothing was sent to HR or anyone else.';
+  input.value = question;
+  show([
+    el('p', { className: 'question' }, question),
+    box('error', 'I couldn’t give a checked answer', text),
+    button('Try again', () => submit(question), 'primary'),
+    button('Find it in the help centre', () => helpCentre()),
+  ], text);
+}
+
+async function submit(raw) {
+  const question = raw.trim();
+  if (!question) { status.textContent = 'Type a question first.'; input.focus(); return; }
+  controller?.abort();
+  if (!meta.aiOn) return helpCentre();
+  const mine = (controller = new AbortController());
+  input.value = '';
+  show([
+    el('p', { className: 'question' }, question),
+    el('p', { className: 'muted' }, 'Searching approved guidance…'),
+    el('div', { className: 'skeleton' }), el('div', { className: 'skeleton' }), el('div', { className: 'skeleton' }),
+    el('div', {}, button('Stop', () => { mine.abort(); input.value = question; home(false); input.focus(); })),
+  ], 'Searching approved guidance', false);
+  try {
+    const res = await fetch('/api/ask', {
+      method: 'POST', signal: mine.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question, country: country.value }),
+    });
+    const data = await res.json();
+    if (mine.signal.aborted) return;
+    if (data.error === 'ai_off') { meta.aiOn = false; return helpCentre(); }
+    if (!res.ok) return failed(question, data.error);
+    render(question, data);
+  } catch {
+    if (!mine.signal.aborted) failed(question);
+  }
+}
+
+form.addEventListener('submit', (e) => { e.preventDefault(); submit(input.value); });
+$('home').addEventListener('click', () => home());
+$('help').addEventListener('click', () => { controller?.abort(); helpCentre(); });
+
+try {
+  meta = await (await fetch('/api/meta')).json();
+} catch {
+  meta = { aiOn: false, sources: [] };
+}
+home(false);

@@ -1,0 +1,18 @@
+{
+  "name": "ask-fern",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter"] }],
+  // No secrets and no API key: the model runs on Cloudflare through the AI binding.
+  "vars": {
+    "AI_ENABLED": "true",
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "EVAL_ENABLED": "true",
+    "PER_MINUTE": "8",
+    "PER_IP_DAY": "40",
+    "GLOBAL_DAY": "200"
+  }
+}

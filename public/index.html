@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ask Fern · fictional demo</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <p class="demo-note">Student concept. The company and every policy here are fictional.</p>
+  <div class="panel">
+    <header>
+      <button type="button" class="brand" id="home">Ask Fern</button>
+      <span class="chip">AI</span>
+      <label class="sr-only" for="country">Where is your contract?</label>
+      <select id="country">
+        <option value="unknown">Country?</option>
+        <option value="UK">UK</option>
+        <option value="Spain">Spain</option>
+      </select>
+      <button type="button" class="link" id="help">Help centre</button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <p class="sr-only" role="status" id="status"></p>
+    <form id="form">
+      <label class="sr-only" for="q">Your question</label>
+      <input id="q" name="q" autocomplete="off" maxlength="300" placeholder="Ask about leave, IT, onboarding…">
+      <button type="submit" class="primary">Ask</button>
+    </form>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

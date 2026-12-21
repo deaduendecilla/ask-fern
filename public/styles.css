@@ -1,0 +1,51 @@
+/* Tokens taken from the Unit 21 Ask panel. Mirror these as Figma variables. */
+:root {
+  --ink: #252337; --muted: #5c5368; --line: #ded8e2; --surface: #fff; --canvas: #f6f4f7;
+  --brand: #a51c65; --brand-soft: #f8e2ed; --info: #e2eef9; --ok: #e1f3ef; --warn: #fff0d9; --error: #fbe4e1;
+  --radius: 12px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 .9375rem/1.45 Inter, system-ui, sans-serif; }
+.demo-note { margin: 0; padding: var(--s2) var(--s4); text-align: center; font-size: .8125rem; color: var(--muted); }
+.panel { max-width: 430px; margin: 0 auto var(--s6); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; height: min(760px, calc(100dvh - 72px)); min-height: 480px; }
+header { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+main { flex: 1; overflow-y: auto; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); align-items: stretch; }
+main > * { margin: 0; flex-shrink: 0; }
+main:focus { outline: none; }
+form { display: flex; gap: var(--s2); padding: var(--s3); background: var(--canvas); }
+h1 { font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: 1.0625rem; }
+button, select, input { font: inherit; color: inherit; min-height: 44px; border-radius: var(--radius); }
+button { cursor: pointer; border: 1px solid var(--brand); background: var(--surface); color: var(--brand); font-weight: 600; padding: var(--s2) var(--s4); }
+.primary { background: var(--brand); color: #fff; }
+.soft { background: var(--brand-soft); border-color: var(--brand-soft); }
+.link { border-color: transparent; background: none; padding-inline: var(--s2); }
+.brand { border: 0; padding: 0; color: var(--ink); font-weight: 700; font-size: 1.0625rem; margin-right: auto; }
+.chip { background: var(--brand-soft); color: var(--brand); border-radius: 99px; padding: 2px var(--s3); font-size: .75rem; font-weight: 700; }
+select { border: 1px solid var(--line); background: var(--canvas); font-size: .8125rem; padding-inline: var(--s2); }
+input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface); padding-inline: var(--s3); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.question { align-self: flex-end; max-width: 80%; background: var(--brand-soft); padding: var(--s3); border-radius: var(--radius); overflow-wrap: anywhere; }
+.muted { color: var(--muted); font-size: .8125rem; }
+.source-chip { align-self: flex-start; min-height: 28px; padding: 2px var(--s3); border: 0; border-radius: 99px; background: var(--info); color: var(--ink); font-size: .75rem; }
+.card { text-align: left; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.card span { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
+.box { padding: var(--s4); border-radius: var(--radius); background: var(--info); }
+.box.warn { background: var(--warn); }
+.box.error { background: var(--error); }
+.box h2 { margin: 0; }
+.box p { margin: var(--s1) 0 0; }
+.stack { display: flex; flex-direction: column; gap: var(--s2); }
+.stack .source-chip { background: var(--surface); }
+@media (max-width: 360px) { header { gap: var(--s1); padding-inline: var(--s2); } header .chip { display: none; } .link { font-size: .8125rem; } }
+blockquote { margin: 0; padding: var(--s4); background: var(--info); border-radius: var(--radius); }
+.row { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.skeleton { height: 8px; border-radius: 99px; background: var(--line); animation: pulse 1.4s ease-in-out infinite; }
+.skeleton:nth-of-type(even) { width: 82%; }
+@keyframes pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evals { max-width: 640px; margin: var(--s6) auto; overflow: visible; }
+.evals table { border-collapse: collapse; }
+.evals td, .evals th { border: 1px solid var(--line); padding: var(--s2) var(--s3); text-align: left; }
+.evals a { color: var(--brand); font-weight: 600; }

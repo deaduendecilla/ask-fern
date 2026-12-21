@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ask Fern · evals</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="evals">
+    <h1>Run the evals</h1>
+    <p>Real model calls: 2 versions, 20 cases, critical and ambiguous ones 3 times (96 calls). Uses part of today's free allowance. Keep this tab open.</p>
+    <button type="button" class="primary" id="run">Run</button>
+    <p role="status" id="progress"></p>
+    <div id="out"></div>
+  </main>
+  <script type="module" src="eval.js"></script>
+</body>
+</html>
