@@ -64,6 +64,7 @@ function source(s, back) {
     el('h1', {}, s.title),
     el('p', { className: 'muted' }, `Owner: ${s.owner} · Updated: ${day(s.updated)} · Valid until: ${day(s.validTo)} · Applies to: ${s.country === 'all' ? 'everyone' : s.country}`),
     el('blockquote', {}, s.text),
+    ...portal([s]),
   ], `Source: ${s.title}`);
 }
 
@@ -82,7 +83,9 @@ function portal(segments) {
   return [button('Open People portal', () => { note.hidden = false; status.textContent = note.textContent; }), note];
 }
 
-function render(question, data) {
+const countryOf = (o) => (/spain|españa/i.test(o) ? 'Spain' : /\buk\b|united kingdom|reino unido/i.test(o) ? 'UK' : null);
+
+function render(question, data, asked = 0) {
   const byId = Object.fromEntries((data.sources || []).map((s) => [s.id, s]));
   const order = [...new Set(data.segments.flatMap((s) => s.sources))];
   const back = () => show(answerNodes, 'Back to the answer');
@@ -100,10 +103,10 @@ function render(question, data) {
     announce = data.question;
     const spoken = lang(data.question);
     nodes.push(el('p', { lang: spoken }, data.question), ...data.options.map((o) => Object.assign(button(o, () => {
-      const pick = /spain|españa/i.test(o) ? 'Spain' : /\buk\b|united kingdom|reino unido/i.test(o) ? 'UK' : null;
-      if (pick) { country.value = pick; return submit(question); }
+      const pick = countryOf(o);
+      if (pick) { country.value = pick; return submit(question, asked + 1); }
       // Any other choice answers the follow-up question, so ask again with it.
-      submit(`${question.slice(0, 295 - o.length)} (${o})`);
+      submit(`${question.slice(0, 295 - o.length)} (${o})`, asked + 1);
     }), { lang: spoken })));
   } else if (data.status === 'escalate' || data.status === 'refuse') {
     const title = data.status === 'refuse' ? 'I can’t help with that' : 'A person has to answer this';
@@ -134,7 +137,7 @@ function failed(question, reason) {
   ], text);
 }
 
-async function submit(raw) {
+async function submit(raw, asked = 0) {
   const question = raw.trim();
   if (!question) { status.textContent = 'Type a question first.'; input.focus(); return; }
   controller?.abort();
@@ -157,7 +160,14 @@ async function submit(raw) {
     if (mine.signal.aborted) return;
     if (data.error === 'ai_off') { meta.aiOn = false; return helpCentre(); }
     if (!res.ok) return failed(question, data.error);
-    render(question, data);
+    // The model sometimes asks for a country it already has, or keeps asking. Never go round in circles.
+    const knownCountry = data.status === 'clarify' && country.value !== 'unknown' && data.options.every(countryOf);
+    const named = `(${country.value})`;
+    if (knownCountry && !question.endsWith(named)) return submit(`${question.slice(0, 285)} ${named}`, asked);
+    if (knownCountry || (data.status === 'clarify' && asked > 1)) {
+      return render(question, { ...data, status: 'escalate', route: 'hr', segments: [], question: null, options: [] });
+    }
+    render(question, data, asked);
   } catch {
     if (!mine.signal.aborted) failed(question);
   }
