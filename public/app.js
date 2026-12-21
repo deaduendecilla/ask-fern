@@ -69,7 +69,8 @@ function person(route) {
 
 // The demo has no People portal. Say so where a reply sends people there.
 function portal(segments) {
-  if (!segments.some((s) => /people portal/i.test(s.text))) return [];
+  // Any language: replies say "People portal", "portal People" and so on, and there is no other portal.
+  if (!segments.some((s) => /\bportal\b/i.test(s.text))) return [];
   const note = el('p', { className: 'muted', hidden: true }, 'This is a demo, so the People portal isn’t built. At a real company this would open it.');
   return [button('Open People portal', () => { note.hidden = false; status.textContent = note.textContent; }), note];
 }
