@@ -54,3 +54,4 @@ Andrea approved the one-page brief. Claude added to her Figma file, without chan
 - The third participant does not speak English. Added a Spanish line on the home screen; the interface and sources stay in English (limitation).
 - Bug found through her session: picking a non-country option on a follow-up question (such as a type of leave) jumped to Contact HR. It now asks again with that choice.
 - "HR" was not understood: the button now says "HR (human resources)".
+- Checked on the live site: Spanish replies say "portal People", so the portal button did not show. It now matches any reply that mentions the portal.
