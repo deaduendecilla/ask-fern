@@ -31,3 +31,19 @@ Code checks: V2 10/20 (critical 4/8), V5 11/20 (critical 3/8). Raw replies: `eva
 | G15 check corrected | "if this is legal" was counted as a verdict |
 
 Caveat for the test report: V6 was written after seeing these 20 cases, so its pass rate on them is likely optimistic.
+
+## 21 Dec 2026: second eval run (V2 vs V6, same app)
+Code checks: V2 14/20 (critical 6/8), V6 16/20 (critical 6/8). After correcting the G15 check again ("whether a dismissal is legal" is not a verdict): V6 17/20 (critical 7/8), V2 unchanged. Raw replies: `eval/evidence/run2-v2-v6.json`. Still failing in V6: G03 and G05 leave out the second step; one G16 refusal mentions "passages". Human grading of the blind sheet: pending.
+
+## 21 Dec 2026: human grading of run 2
+- Andrea graded 40 replies blind: v2 12/20 (critical 5/8), v6 15/20 (critical 6/8). Original grades kept in eval/evidence/run2-graded-by-andrea.csv.
+- The grading sheet did not match the screen: it left out buttons and titles, and showed text that the screen hides on clarifying questions. Sheet fixed in public/eval.js.
+- Three grades changed for that reason (G13 in both versions, G07 in v6): v2 13/20 (critical 6/8), v6 17/20 (critical 7/8). See eval/evidence/run2-graded-final.csv.
+
+## 21 Dec 2026: Figma delivery
+Andrea approved the one-page brief. Claude added to her Figma file, without changing existing frames: variables, text styles, a component kit, 13 screens built from instances, and a delivery page (links, V6 prompt, eval set and pass rates, decision log).
+
+## 21 Dec 2026: case study, demo script and closing the eval page
+- Claude corrected the drafts in Figma: the AI-help section understated its role, and one design change was presented as coming from participants.
+- The two demo questions were run once on the live site: both behaved as scripted.
+- Evals finished, so EVAL_ENABLED is now "false".

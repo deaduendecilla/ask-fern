@@ -11,7 +11,7 @@
   "vars": {
     "AI_ENABLED": "true",
     "MODEL": "@cf/google/gemma-4-26b-a4b-it",
-    "EVAL_ENABLED": "true",
+    "EVAL_ENABLED": "false",
     "PER_MINUTE": "8",
     "PER_IP_DAY": "40",
     "GLOBAL_DAY": "200"
