@@ -60,3 +60,9 @@ Andrea approved the one-page brief. Claude added to her Figma file, without chan
 - Checked 13 states at 390px and 320px with axe-core (WCAG 2.2 A/AA rules) and keyboard only; text at 200% on the home screen.
 - Fixed: content outside landmarks; reply screens without a top heading; Spanish replies not marked as Spanish; field borders under 3:1; focus lost after choosing an example question.
 - After the fixes axe reports no violations and every control is reachable with Tab and shows a focus ring. Not tested yet: a real screen reader, a real phone. This is not a claim of conformance.
+
+## 21 Dec 2026: after round 2
+- Target (2 of 3 per task) met on all three, at the minimum. The same people took part, so part of the change may be learning. The participant who does not speak English completed no task.
+- Reproduced on the live site: the model asked for the country although it was selected, and choosing it asked again. The page now repeats the question once with the country and then hands over to HR; it never asks more than twice. The system prompt was not changed, so the eval results still apply to it.
+- Added the portal button to source pages that mention the portal (asked for by a participant).
+- Not done: Spain guidance says nothing about probation (content gap); buttons and sources in Spanish; a way to reach the manager.
