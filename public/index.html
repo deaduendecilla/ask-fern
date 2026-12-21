@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <p class="demo-note">Student concept. The company and every policy here are fictional.</p>
+  <aside aria-label="About this demo"><p class="demo-note">Student concept. The company and every policy here are fictional.</p></aside>
   <div class="panel">
     <header>
       <button type="button" class="brand" id="home">Ask Fern</button>
@@ -24,7 +24,7 @@
     </header>
     <main id="view" tabindex="-1"></main>
     <p class="sr-only" role="status" id="status"></p>
-    <form id="form">
+    <form id="form" aria-label="Ask a question">
       <label class="sr-only" for="q">Your question</label>
       <input id="q" name="q" autocomplete="off" maxlength="300" placeholder="Ask about leave, IT, onboarding…">
       <button type="submit" class="primary">Ask</button>

@@ -1,7 +1,7 @@
 /* Tokens taken from the Unit 21 Ask panel. Mirror these as Figma variables. */
 :root {
   --ink: #252337; --muted: #5c5368; --line: #ded8e2; --surface: #fff; --canvas: #f6f4f7;
-  --brand: #a51c65; --brand-soft: #f8e2ed; --info: #e2eef9; --ok: #e1f3ef; --warn: #fff0d9; --error: #fbe4e1;
+  --control: #857a90; --brand: #a51c65; --brand-soft: #f8e2ed; --info: #e2eef9; --ok: #e1f3ef; --warn: #fff0d9; --error: #fbe4e1;
   --radius: 12px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px;
 }
 * { box-sizing: border-box; }
@@ -22,8 +22,8 @@ button { cursor: pointer; border: 1px solid var(--brand); background: var(--surf
 .link { border-color: transparent; background: none; padding-inline: var(--s2); }
 .brand { border: 0; padding: 0; color: var(--ink); font-weight: 700; font-size: 1.0625rem; margin-right: auto; }
 .chip { background: var(--brand-soft); color: var(--brand); border-radius: 99px; padding: 2px var(--s3); font-size: .75rem; font-weight: 700; }
-select { border: 1px solid var(--line); background: var(--canvas); font-size: .8125rem; padding-inline: var(--s2); }
-input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface); padding-inline: var(--s3); }
+select { border: 1px solid var(--control); background: var(--canvas); font-size: .8125rem; padding-inline: var(--s2); }
+input { flex: 1; min-width: 0; border: 1px solid var(--control); background: var(--surface); padding-inline: var(--s3); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .question { align-self: flex-end; max-width: 80%; background: var(--brand-soft); padding: var(--s3); border-radius: var(--radius); overflow-wrap: anywhere; }
 .muted { color: var(--muted); font-size: .8125rem; }

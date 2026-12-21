@@ -18,11 +18,18 @@ const button = (label, onClick, className = '') => el('button', { type: 'button'
 const box = (kind, title, text) => el('div', { className: `box ${kind}` }, el('h2', {}, title), el('p', {}, text));
 const day = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
+// Replies can be in Spanish. Mark them so a screen reader uses the right voice.
+const lang = (text) => (/[¿¡ñ]/.test(text) || (text.match(/\b(el|los|las|del|que|para|puede|una|por|su)\b/gi) || []).length >= 2 ? 'es' : 'en');
+
 function show(nodes, announce, moveFocus = true) {
+  const hadFocus = view.contains(document.activeElement);
   view.replaceChildren(...nodes.filter(Boolean));
+  // Every screen needs one top heading, also the ones that only show a reply.
+  if (!view.querySelector('h1')) view.prepend(el('h1', { className: 'sr-only' }, 'Ask Fern reply'));
+  status.lang = lang(announce || '');
   view.scrollTop = 0;
   status.textContent = announce || '';
-  if (moveFocus) view.focus();
+  if (moveFocus || hadFocus) view.focus();
 }
 
 function home(moveFocus = true) {
@@ -80,10 +87,10 @@ function render(question, data) {
   const order = [...new Set(data.segments.flatMap((s) => s.sources))];
   const back = () => show(answerNodes, 'Back to the answer');
   const sentences = data.segments.flatMap((seg) => [
-    el('p', {}, seg.text),
+    el('p', { lang: lang(seg.text) }, seg.text),
     ...seg.sources.map((id) => button(`${order.indexOf(id) + 1} · ${byId[id].title}`, () => source(byId[id], back), 'source-chip')),
   ]);
-  const nodes = [el('p', { className: 'question' }, question)];
+  const nodes = [el('p', { className: 'question', lang: lang(question) }, question)];
   let announce = data.segments.map((s) => s.text).join(' ');
 
   if (data.status === 'answer') {
@@ -91,12 +98,13 @@ function render(question, data) {
       el('div', { className: 'row' }, button('This didn’t help', () => helpCentre(), 'link'), button('Ask HR', () => show([...nodes, ...person('hr')], 'Contact HR'), 'link')));
   } else if (data.status === 'clarify') {
     announce = data.question;
-    nodes.push(el('p', {}, data.question), ...data.options.map((o) => button(o, () => {
+    const spoken = lang(data.question);
+    nodes.push(el('p', { lang: spoken }, data.question), ...data.options.map((o) => Object.assign(button(o, () => {
       const pick = /spain|españa/i.test(o) ? 'Spain' : /\buk\b|united kingdom|reino unido/i.test(o) ? 'UK' : null;
       if (pick) { country.value = pick; return submit(question); }
       // Any other choice answers the follow-up question, so ask again with it.
       submit(`${question.slice(0, 295 - o.length)} (${o})`);
-    })));
+    }), { lang: spoken })));
   } else if (data.status === 'escalate' || data.status === 'refuse') {
     const title = data.status === 'refuse' ? 'I can’t help with that' : 'A person has to answer this';
     announce = `${title}. ${announce}`;
