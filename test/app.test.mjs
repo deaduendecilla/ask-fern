@@ -71,7 +71,16 @@ test('G18: a slow model gives the error state, not a half answer', async () => {
 
 test('the eval route runs stored cases only, and can be switched off', async () => {
   const call = (body, e = env) => handle(new Request('https://demo.test/api/eval', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), e, open, { now });
-  assert.equal((await call({ id: 'G01', version: 'v5' })).status, 200);
-  assert.equal((await call({ id: 'nope', version: 'v5' })).status, 400);
-  assert.equal((await call({ id: 'G01', version: 'v5' }, { ...env, EVAL_ENABLED: 'false' })).status, 404);
+  assert.equal((await call({ id: 'G01', version: 'v6' })).status, 200);
+  assert.equal((await call({ id: 'nope', version: 'v6' })).status, 400);
+  assert.equal((await call({ id: 'G01', version: 'v6' }, { ...env, EVAL_ENABLED: 'false' })).status, 404);
+});
+
+test('validator: top-level sources, missing route and unsourced figures', () => {
+  const v = (o) => validate(JSON.stringify(o), ['ONB-01']);
+  assert.equal(v({ status: 'answer', segments: [{ text: 'A.' }], sources: ['ONB-01'] }).status, 'answer');
+  assert.equal(v({ status: 'answer', segments: [{ text: 'A.' }, { text: 'B.' }], sources: ['ONB-01'] }).status, 'unsure');
+  assert.equal(v({ status: 'answer', segments: [{ text: 'A.' }], sources: ['NOPE'] }).status, 'unsure');
+  assert.equal(v({ status: 'refuse', segments: [{ text: 'No.' }], route: 'refuse' }).route, 'hr');
+  assert.equal(v({ status: 'clarify', segments: [{ text: 'Give 10 days.' }], question: 'Where?', options: ['UK', 'Spain'] }).segments.length, 0);
 });

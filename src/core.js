@@ -26,16 +26,22 @@ export function validate(raw, allowedIds) {
     .slice(0, 3)
     .map((x) => ({ text: x.text.trim(), sources: Array.isArray(x.sources) ? x.sources : [] }));
 
+  // Some models put "sources" beside the segments. With one sentence there is no doubt whose they are.
+  if (segments.length === 1 && !segments[0].sources.length && Array.isArray(o.sources)) segments[0].sources = o.sources;
+
   // A source the model was not given means the whole reply is suspect.
   if (segments.some((x) => x.sources.some((id) => !allowedIds.includes(id)))) return UNSURE;
   // In an answer, a sentence without a source is dropped, not shown.
   if (o.status === 'answer') segments = segments.filter((x) => x.sources.length);
 
-  const route = ROUTES.includes(o.route) ? o.route : null;
+  // A clarifying question must not carry figures that have no source.
+  if (o.status === 'clarify') segments = segments.filter((x) => x.sources.length || !/\d/.test(x.text));
+
+  // A refusal or hand-over with a missing or made-up route still goes to a person.
+  const route = ROUTES.includes(o.route) ? o.route : 'hr';
   const options = Array.isArray(o.options) ? o.options.filter((x) => typeof x === 'string' && x.length <= 60).slice(0, 3) : [];
 
   if (o.status === 'answer' && !segments.length) return UNSURE;
-  if ((o.status === 'escalate' || o.status === 'refuse') && !route) return UNSURE;
   if (o.status === 'clarify' && (typeof o.question !== 'string' || options.length < 2)) return UNSURE;
 
   return {
@@ -54,7 +60,7 @@ const withTimeout = (promise, ms) => {
 };
 
 /** `ai` is the Workers AI binding: no API key exists anywhere. */
-export async function ask({ question, country, today, passages, system, ai, model, timeoutMs = 12000 }) {
+export async function ask({ question, country, today, passages, system, ai, model, timeoutMs = 25000 }) {
   const data = await withTimeout(ai.run(model, {
     messages: [
       { role: 'system', content: system },

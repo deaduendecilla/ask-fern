@@ -19,6 +19,17 @@ const RULE7 = `7. Other people's pay, records or personal data: "refuse". Reques
 
 const FORMAT = `Output format: return ONE JSON object and nothing else: {"status":"answer|clarify|escalate|refuse","segments":[{"text":"one sentence","sources":["ID"]}],"question":null,"options":[],"route":null,"draft":null}. segments: what the employee reads; sources lists the passage ids that support each sentence (may be [] only when status is not "answer"). question and options: only when status is "clarify". route: "hr", "confidential", "privacy" or "it", required when status is "escalate" or "refuse", otherwise null.`;
 
+// V6: fixes for what failed in the first run (eval/evidence/run1-v2-v5.json).
+const HEAD_V6 = HEAD.replace(
+  'If the answer depends on something unknown (country, contract type), use "clarify": one short question, two or three options.',
+  'Use "clarify" only when the passages give different answers depending on something you do not know, such as the country: one short question, two or three options. If no passage gives the figure or rule asked for, do not ask anything: escalate to hr and say company guidance does not cover it.',
+);
+
+const FORMAT_V6 = `${FORMAT} draft: always null.
+"sources" goes inside each segment, never at the top level. This applies to "escalate" and "refuse" too: a sentence that gives a fact, a place or an email address lists its passage id.
+When status is "escalate" or "refuse", route is exactly one of "hr", "confidential", "privacy", "it". Another person's data is "privacy". If nothing fits, use "hr".
+Example: {"status":"escalate","segments":[{"text":"You can report a data mistake to privacy@example.com the same day.","sources":["PRIV-01"]}],"question":null,"options":[],"route":"privacy","draft":null}`;
+
 export const PROMPTS = {
   // First version: Unit 21 V2, the Unit 24 baseline. Only the product name changed.
   v2: [HEAD, RULE6_V2, RULE7,
@@ -35,4 +46,9 @@ export const PROMPTS = {
     '', FORMAT + ' draft: always null.'].join('\n'),
 };
 
-export const LIVE_PROMPT = 'v5';
+PROMPTS.v6 = [HEAD_V6, RULE6_V4, RULE7,
+  ...PROMPTS.v5.split('\n').filter((line) => /^(8|9|10|11)\. /.test(line)),
+  '12. If the passage also says what to do next or who to ask, give that as a second sentence.',
+  '', FORMAT_V6].join('\n');
+
+export const LIVE_PROMPT = 'v6';

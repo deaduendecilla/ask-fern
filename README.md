@@ -16,7 +16,7 @@ No API key: the model (`MODEL` in `wrangler.jsonc`) runs on Cloudflare Workers A
 | Question length | 300 characters, 2 KB body | `src/handler.js` |
 | Rate | 8 a minute and 40 a day per visitor | `wrangler.jsonc` |
 | Budget | 200 questions a day in total, 700 output tokens each, plus the free plan's daily AI allowance | `wrangler.jsonc`, `src/core.js` |
-| Time | 12 s, then an error state | `src/core.js` |
+| Time | 25 s, then an error state | `src/core.js` |
 | Evals | stored cases only, 300 calls a day, `EVAL_ENABLED=false` switches them off | `src/handler.js`, `src/worker.js` |
 | Off switch | `AI_ENABLED=false` shows the help centre only | `wrangler.jsonc` |
 

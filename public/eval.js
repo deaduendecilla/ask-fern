@@ -12,7 +12,7 @@ function link(name, content) {
 }
 
 // Finished calls are kept in this browser, so a failure or a closed tab does not lose them.
-const KEY = 'fern-evals';
+const KEY = 'fern-evals-run2';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* memory only */ } };
 let memory = load();
